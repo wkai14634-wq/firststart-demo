@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>FirstStart: подготовка базы к CRM, демо на учебных данных</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#141c35;background:#f5f6fa;font:16px/1.5 'Segoe UI',Arial,sans-serif}main,header,footer{width:min(1160px,92%);margin:auto}
+header,footer,nav,.row,.pair{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{padding:23px 0}a{color:inherit;text-decoration:none}header>a:first-child{font-size:24px;letter-spacing:-1px;font-weight:760}header b{display:inline-block;background:#2449dd;color:white;padding:0 11px;transform:skew(-10deg);margin-right:9px;border-radius:6px}
+nav{gap:30px;font-size:15px}nav a:hover,footer a:hover{color:#2449dd}
+.hero{border-radius:28px;background:#14224d;color:white;padding:clamp(26px,5vw,68px);display:grid;grid-template-columns:1.15fr 1fr;gap:40px;align-items:center}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(36px,4.5vw,63px);line-height:1.06;letter-spacing:-.045em}
+.hero p{color:#d0d9f7;max-width:455px;margin:22px 0 30px;font-size:18px}
+button,.cta,select,input{font:inherit;border-radius:10px;border:1px solid #d8deec;color:inherit;background:white;padding:10px 15px;max-width:100%;cursor:pointer}
+button,.cta{font-weight:600;display:inline-block}button:hover{border-color:#2449dd}.cta{background:#bef5ce;color:#102448;border:none;padding:14px 22px}
+button[aria-pressed=true],#export{color:white;background:#2449dd;border-color:#2449dd}button:disabled{opacity:.5}
+.sample{background:#fff;color:#14224d;padding:25px;border-radius:20px;box-shadow:12px 13px #3657db;transform:rotate(-2deg)}
+.sample small{color:#486077}.sample .row{border-top:1px solid #e6eaf1;padding:13px 0;font-variant-numeric:tabular-nums}
+.sample h3{margin-bottom:20px;font-size:23px}.sample strong{color:#14724d;background:#e0f7eb;padding:4px 10px;border-radius:7px}
+.sample .up{color:#a74019;background:#ffecdf}.sample a{color:#2449dd;font-weight:600}
+h2{font-size:clamp(29px,3.4vw,42px);letter-spacing:-.04em;line-height:1.2;margin:54px 0 20px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:15px}.panel{background:white;border:1px solid #e2e6ef;padding:clamp(14px,3vw,32px);border-radius:20px}
+.panel p,footer,small{color:#586581}.panel p{margin:8px 0 16px}h3{font-size:22px;letter-spacing:-.02em}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:20px 0}
+fieldset{min-width:0;border:1px solid #dce2ed;border-radius:14px;padding:16px}legend{font-weight:bold;padding:0 6px}label{font-size:14px;flex:1;min-width:0}
+input,select{display:block;width:100%;padding:9px;font-size:15px}input{margin-bottom:12px;background:#f6f8fe}
+#filter{width:auto}.scroll{overflow:auto;max-height:430px;margin-top:14px}table{border-collapse:collapse;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+th,td{padding:12px;border-bottom:1px solid #e6eaf2}th{background:#f0f3fa;position:sticky;top:0;font-size:14px}td:first-child,th:first-child{text-align:left}td:last-child{font-weight:600}
+[data-status=Подорожал],[data-status=Ошибка\ цены],#notice{color:#af3d1d}[data-status=Подешевел],[data-status=Новый]{color:#14724d}[data-status=Дубликат]{color:#915d04}
+iframe{display:block;width:100%;height:850px;border:none}.contact{margin:44px 0 24px;padding:30px;background:#e6edff;border-radius:20px}.contact a{color:#2449dd;font-weight:650;overflow-wrap:anywhere}footer{padding:12px 0 36px}
+@media(max-width:760px){.grid,.hero{grid-template-columns:1fr}header nav a:first-child{display:none}.hero{gap:28px}.sample{transform:none;padding:16px;box-shadow:5px 6px #3657db;font-size:14px}nav{gap:10px}.pair{gap:8px}.tabs button{flex:auto;font-size:14px;padding:9px}.contact{padding:20px}.sample .row{gap:4px}iframe{height:1050px}}
+</style></head><body>
+<style>
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.stat{background:#f0f3fa;border-radius:14px;padding:14px 16px}.stat b{display:block;font-size:28px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.stat span{font-size:14px;color:#586581}
+td.bad{color:#af3d1d}td.ok{color:#14724d}td.warn{color:#915d04}tr.dup td{background:#fff8e6}.tag{display:inline-block;padding:1px 8px;border-radius:6px;background:#e6edff;color:#2449dd;font-size:13px;font-weight:600}
+.panel th,.panel td{text-align:left}.dl{color:white;background:#2449dd;border-color:#2449dd}
+@media(max-width:760px){.stats{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<header><a href="index.html"><b>F</b>FirstStart</a><nav><a href="index.html">Демо: прайсы и КП</a><a href="#tools">Демо: CRM</a><a href="#contact">Обсудить задачу ↗</a></nav></header>
+<main id="home"><div class="hero"><div><h1>Чистая база<br>до импорта в CRM</h1>
+<p>Приводим телефоны и почты к одному виду, склеиваем дубли, собираем файл импорта для Битрикс24 или amoCRM и сверяем клиентов 1С с CRM.</p>
+<p style="font-size:14px;margin:-14px 0 26px">Все примеры на странице на учебных данных: вымышленные компании, телефоны вида +7 700 000-00-xx и адреса example.com. Ваш файл обрабатывается только в браузере.</p>
+<a class="cta" href="#tools">Посмотреть на примере ↓</a></div>
+<aside class="sample"><small>Пример результата · 18 строк</small><h3>Что нашли в базе</h3>
+<div class="row"><b>Дубли</b><span>склеено</span><strong class="up" id="s-dup">—</strong></div>
+<div class="row"><b>Ошибки</b><span>на проверку</span><strong class="up" id="s-err">—</strong></div>
+<div class="row"><b>К импорту</b><span>контактов</span><strong id="s-imp">—</strong></div>
+<a href="#tools">Открыть разбор ↗</a></aside></div>
+
+<h2 id="tools">Разбор базы по шагам</h2><div class="tabs">
+<button data-tab="raw" aria-pressed="true">1. Исходная база</button><button data-tab="dups" aria-pressed="false">2. Дубли</button><button data-tab="imp" aria-pressed="false">3. Файл импорта</button><button data-tab="errs" aria-pressed="false">4. Ошибки</button><button data-tab="sync" aria-pressed="false">5. Сверка 1С и CRM</button></div>
+
+<section id="raw" class="panel"><div class="row"><h3>Исходная выгрузка</h3><small id="mode"></small></div>
+<p>Так обычно выглядит база из таблиц менеджеров: разные форматы телефонов, пробелы, заглавные буквы в почте, одна компания в нескольких строках. Можно загрузить свой CSV (до 5 МБ, первая строка с заголовками): столбцы с телефоном, почтой, компанией и контактом найдём по названию.</p>
+<div class="row"><input type=file accept=".csv" id=file aria-label="Свой CSV" style="max-width:420px;margin:0"><button id="reset">Вернуть пример</button></div>
+<div role="alert" id="notice" style="color:#af3d1d"></div>
+<div class="stats"><div class="stat"><b id="c-raw">0</b><span>строк в выгрузке</span></div><div class="stat"><b id="c-dup">0</b><span>строк склеено в дубли</span></div><div class="stat"><b id="c-err">0</b><span>строк с ошибками</span></div><div class="stat"><b id="c-imp">0</b><span>контактов к импорту</span></div></div>
+<div class="scroll"><table><thead><tr><th>#</th><th>Компания</th><th>Контакт</th><th>Телефон</th><th>Email</th><th>Город</th><th>Источник</th></tr></thead><tbody id="t-raw"></tbody></table></div></section>
+
+<section hidden id="dups" class="panel"><h3>Найденные дубли</h3>
+<p>Строки считаются одним клиентом, если после очистки совпал телефон или почта. Из группы берём первое непустое значение каждого поля, остальные строки помечаем как склеенные.</p>
+<div class="scroll"><table><thead><tr><th>Группа</th><th>Строка</th><th>Компания</th><th>Контакт</th><th>Телефон</th><th>Email</th><th>Совпало по</th></tr></thead><tbody id="t-dups"></tbody></table></div></section>
+
+<section hidden id="imp" class="panel"><div class="row"><h3>Файл для импорта</h3><button class="dl" id="dl-imp">Скачать CSV для импорта</button></div>
+<p>Телефоны в формате +7 XXX XXX-XX-XX, почта в нижнем регистре, имена без лишних пробелов, по одному контакту на клиента. Заголовки совпадают с полями импорта контактов Битрикс24, для amoCRM их сопоставляют при загрузке. Кодировка UTF-8, разделитель точка с запятой.</p>
+<div class="scroll"><table><thead><tr><th>Имя</th><th>Компания</th><th>Рабочий телефон</th><th>Рабочий e-mail</th><th>Город</th><th>Источник</th><th>Комментарий</th></tr></thead><tbody id="t-imp"></tbody></table></div></section>
+
+<section hidden id="errs" class="panel"><div class="row"><h3>Отчёт об ошибках</h3><button class="dl" id="dl-err">Скачать отчёт CSV</button></div>
+<p>Строки, которые нельзя загрузить без проверки человеком. Контакт с одной ошибкой всё равно попадает в импорт, если есть хотя бы один рабочий способ связи; пустое поле помечено в комментарии.</p>
+<div class="scroll"><table><thead><tr><th>Строка</th><th>Компания</th><th>Поле</th><th>Значение</th><th>Проблема</th></tr></thead><tbody id="t-errs"></tbody></table></div></section>
+
+<section hidden id="sync" class="panel"><div class="row"><h3>Сверка контрагентов 1С и компаний CRM</h3><button class="dl" id="dl-sync">Скачать сверку CSV</button></div>
+<p>Сопоставляем по ИНН. Показываем, кого нет в CRM, кого нет в 1С, у кого разошлись название или сумма оплат за период. ИНН учебные и не принадлежат реальным организациям.</p>
+<select id="filter" aria-label="Фильтр по статусу"></select>
+<div class="scroll"><table><thead><tr><th>ИНН</th><th>Название в 1С</th><th>Название в CRM</th><th>Оплаты 1С, ₽</th><th>Сделки CRM, ₽</th><th>Статус</th></tr></thead><tbody id="t-sync"></tbody></table></div></section>
+
+<div id="contact" class="contact row"><div><h3>Подготовим вашу базу к CRM</h3><p>Пилот: до 1 000 записей за 3 дня. Работаем и как подрядчик интегратора, под его брендом.</p></div><span>Почта: firststartitgroup@gmail.com · Telegram: <a href="https://t.me/firststartgroup">@firststartgroup</a></span></div>
+</main><footer><span>FirstStart · Демонстрационные инструменты · <a href="index.html">Сверка прайсов, заявки, КП</a></span><a href="#home">Наверх ↑</a></footer>
+<script>
+const el = id => document.getElementById(id)
+const RAW = [
+ ['ООО «Альфа Опт»','Иванова Анна','8 (700) 000-00-11','Anna.Ivanova@Example.com','Алматы','Сайт'],
+ ['Альфа Опт','анна иванова','+7 700 000 0011','','Алматы','Звонок'],
+ ['ТОО "Бета Строй"','Петров  Олег','7000000012','petrov@example.com ','Астана','Выставка'],
+ ['Бета Строй ТОО','Олег Петров','','PETROV@EXAMPLE.COM','астана','Сайт'],
+ ['ИП Смирнова','Смирнова Мария','+7(700)000-00-13','smirnova@example','Шымкент','Instagram'],
+ ['Гамма Логистик','Сидоров Илья','8-700-000-00-14','sidorov@example.com','Караганда','Рекомендация'],
+ ['ООО Гамма Логистик','Илья','87000000014','i.sidorov@example.com','Караганда','Сайт'],
+ ['Дельта Маркет','Кузнецова Ольга','700 000 00 15','olga@example.com','Алматы','Сайт'],
+ ['Эпсилон Сервис','Волков Денис','+7 700 000-00-1','volkov@example.com','Бишкек','Звонок'],
+ ['Зета Мебель','Новикова Елена','+7 700 000 00 17','novikova@@example.com','Ташкент','Instagram'],
+ ['Эта Принт','','','','Алматы','Сайт'],
+ ['Тета Фуд','Морозов Артём','+7 700 000 00 19','morozov@example.com','Астана','Выставка'],
+ ['Тета Фуд','Артем Морозов','8 700 000 00 19','Morozov@example.com','Астана','Сайт'],
+ ['Тета Фуд','Морозов А.','+77000000019','','Астана','Звонок'],
+ ['Йота Авто','Лебедев Павел','+7 700 000 00 20','lebedev@example.com','Алматы','Рекомендация'],
+ ['Каппа Клиник','Соколова Ирина','8 (700) 000 00 21','sokolova@example.com','Ереван','Сайт'],
+ ['Лямбда Тур','Козлов Роман','+7 700 000 00 22','kozlov.example.com','Алматы','Instagram'],
+ ['Мю Строймаркет','Павлова Дарья','+7 700 000 00 23','pavlova@example.com','Шымкент','Сайт']
+]
+const C1 = [['0000000101','ООО «Альфа Опт»',1250000],['0000000102','ТОО «Бета Строй»',840000],['0000000103','ООО «Гамма Логистик»',310000],['0000000104','ИП Кузнецова О.',95000],['0000000105','ТОО «Тета Фуд»',460000],['0000000106','ООО «Йота Авто»',0],['0000000107','ТОО «Ню Пласт»',180000]]
+const CRM = [['0000000101','Альфа Опт',1250000],['0000000102','Бета Строй',790000],['0000000103','Гамма Логистик',310000],['0000000104','Дельта Маркет',95000],['0000000105','Тета Фуд',460000],['0000000108','Кси Медиа',120000]]
+let rows = [], report = {}
+const clean = s => String(s??'').replace(/\s+/g,' ').trim()
+function phone(s) {
+  let d = String(s??'').replace(/\D/g,'')
+  if (!d) return {v:'',err:''}
+  if (/^\s*\+/.test(s) && d.length!==11) return {v:'',err:'Не хватает цифр или лишние цифры'}
+  if (d.length===11 && d[0]==='8') d = '7'+d.slice(1)
+  if (d.length===10) d = '7'+d
+  if (d.length!==11 || d[0]!=='7') return {v:'',err:'Не хватает цифр или лишние цифры'}
+  return {v:'+7 '+d.slice(1,4)+' '+d.slice(4,7)+'-'+d.slice(7,9)+'-'+d.slice(9),err:''}
+}
+function email(s) {
+  const v = clean(s).toLowerCase()
+  if (!v) return {v:'',err:''}
+  return /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(v) ? {v,err:''} : {v:'',err:'Неверный формат почты'}
+}
+const title = s => clean(s).toLowerCase().replace(/(^|[\s-])(\S)/g,(m,a,b)=>a+b.toUpperCase())
+const company = s => clean(s).replace(/["«»]/g,'').replace(/^(ООО|ТОО|АО)\s+|\s+(ООО|ТОО|АО)$/i,'').trim()
+function process() {
+  const items = rows.map((r,i)=>{
+    const p = phone(r[2]), e = email(r[3])
+    return {n:i+1,raw:r,company:company(r[0]),name:title(r[1]),phone:p.v,email:e.v,city:title(r[4]),src:clean(r[5]),errs:[p.err&&['Телефон',r[2],p.err],e.err&&['Email',r[3],e.err]].filter(Boolean)}
+  })
+  // Union rows sharing a phone or an email.
+  const parent = items.map((_,i)=>i), find = i => parent[i]===i ? i : (parent[i]=find(parent[i]))
+  const seen = new Map(), why = items.map(()=>new Set())
+  items.forEach((it,i)=>{
+    for (const [k,label] of [[it.phone,'телефону'],[it.email,'почте']]) {
+      if (!k) continue
+      if (seen.has(k)) { parent[find(i)] = find(seen.get(k)); why[i].add(label); why[seen.get(k)].add(label) }
+      else seen.set(k,i)
+    }
+  })
+  const groups = new Map()
+  items.forEach((it,i)=>{ const g=find(i); if(!groups.has(g)) groups.set(g,[]); groups.get(g).push(it) })
+  const dupGroups = [], imp = [], errs = []
+  let gnum = 0
+  for (const list of groups.values()) {
+    const pick = f => list.map(x=>x[f]).find(Boolean) || ''
+    const extraEmails = [...new Set(list.map(x=>x.email).filter(Boolean))].slice(1)
+    if (list.length>1) { gnum++; list.forEach(it=>dupGroups.push([gnum,it,[...why[items.indexOf(it)]].join(', ')])) }
+    const rec = {name:pick('name'),company:pick('company'),phone:pick('phone'),email:pick('email'),city:pick('city'),src:[...new Set(list.map(x=>x.src).filter(Boolean))].join(', ')}
+    const notes = []
+    if (list.length>1) notes.push('Склеено строк: '+list.length+' ('+list.map(x=>x.n).join(', ')+')')
+    if (extraEmails.length) notes.push('Доп. почта: '+extraEmails.join(', '))
+    list.forEach(it=>it.errs.forEach(e=>errs.push([it.n,it.company||'—',...e])))
+    if (!rec.phone && !rec.email) { list.forEach(it=>{ if(!it.errs.length) errs.push([it.n,it.company||'—','Телефон и Email','','Нет ни одного способа связи']) }); continue }
+    if (!rec.phone) notes.push('Нет телефона')
+    if (!rec.email) notes.push('Нет почты')
+    if (!rec.name) notes.push('Нет имени контакта')
+    imp.push([rec.name||rec.company,rec.company,rec.phone,rec.email,rec.city,rec.src,notes.join('; ')])
+  }
+  errs.sort((a,b)=>a[0]-b[0])
+  report = {imp,errs}
+  fill('t-raw',rows.map((r,i)=>[i+1,...r.map(clean)]))
+  const tb = el('t-dups'); tb.replaceChildren()
+  for (const [g,it,w] of dupGroups) { const tr=tb.insertRow(); tr.className=g%2?'dup':''; for (const v of [g,it.n,clean(it.raw[0]),clean(it.raw[1]),it.phone||clean(it.raw[2]),it.email||clean(it.raw[3]),w||'группа']) tr.insertCell().textContent=v }
+  if (!dupGroups.length) tb.insertRow().insertCell().textContent='Дублей не найдено'
+  fill('t-imp',imp)
+  fill('t-errs',errs,(tr)=>tr.lastChild.className='bad')
+  const dupRows = dupGroups.length - gnum
+  for (const [id,v] of [['c-raw',rows.length],['c-dup',dupRows],['c-err',new Set(errs.map(e=>e[0])).size],['c-imp',imp.length]]) el(id).textContent=v
+  el('s-dup').textContent = gnum+' групп'; el('s-err').textContent = new Set(errs.map(e=>e[0])).size+' строк'; el('s-imp').textContent = imp.length
+}
+function fill(id,data,decorate) {
+  const tb = el(id); tb.replaceChildren()
+  for (const r of data.slice(0,500)) { const tr=tb.insertRow(); for (const v of r) tr.insertCell().textContent=v; decorate&&decorate(tr,r) }
+}
+const money = n => n==null ? '—' : n.toLocaleString('ru-RU')
+let sync = []
+function reconcile() {
+  const a = new Map(C1.map(r=>[r[0],r])), b = new Map(CRM.map(r=>[r[0],r]))
+  sync = []
+  for (const inn of [...new Set([...a.keys(),...b.keys()])].sort()) {
+    const x=a.get(inn), y=b.get(inn); let st
+    if (!y) st='Нет в CRM'
+    else if (!x) st='Нет в 1С'
+    else if (x[2]!==y[2]) st='Расходится сумма'
+    else if (company(x[1]).toLowerCase()!==company(y[1]).toLowerCase()) st='Разное название'
+    else st='Совпадает'
+    sync.push([inn,x?.[1]||'—',y?.[1]||'—',money(x?.[2]),money(y?.[2]),st])
+  }
+  const counts = new Map(); sync.forEach(r=>counts.set(r[5],(counts.get(r[5])||0)+1))
+  el('filter').replaceChildren(new Option('Все · '+sync.length,''),...[...counts].map(([k,v])=>new Option(k+' · '+v,k)))
+  showSync()
+}
+function showSync() {
+  const f = el('filter').value
+  fill('t-sync',sync.filter(r=>!f||r[5]===f),(tr,r)=>tr.lastChild.className=r[5]==='Совпадает'?'ok':r[5]==='Разное название'?'warn':'bad')
+}
+el('filter').onchange = showSync
+function toCSV(head,data) {
+  return '﻿'+[head,...data].map(r=>r.map(v=>{ let s=String(v??''); if(/^[=+\-@]/.test(s)&&!/^\+7 \d/.test(s)) s="'"+s; return '"'+s.replaceAll('"','""')+'"' }).join(';')).join('\r\n')
+}
+function download(name,text) {
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}))
+  link.download = name; document.body.append(link); link.click(); link.remove()
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+el('dl-imp').onclick = ()=>download('import-crm.csv',toCSV(['Имя','Компания','Рабочий телефон','Рабочий e-mail','Город','Источник','Комментарий'],report.imp))
+el('dl-err').onclick = ()=>download('oshibki.csv',toCSV(['Строка','Компания','Поле','Значение','Проблема'],report.errs))
+el('dl-sync').onclick = ()=>download('sverka-1c-crm.csv',toCSV(['ИНН','Название в 1С','Название в CRM','Оплаты 1С','Сделки CRM','Статус'],sync))
+function parseCSV(text) {
+  const first = text.split(/\r?\n/)[0], d = [';','\t',','].sort((a,b)=>first.split(b).length-first.split(a).length)[0]
+  const out=[]; let row=[],cell='',q=false
+  for (let i=0;i<text.length;i++) { const c=text[i]
+    if (c==='"') { if (q&&text[i+1]==='"') {cell+='"';i++} else q=!q }
+    else if (!q&&(c===d||c==='\n'||c==='\r')) { row.push(cell); cell=''; if(c!==d){ out.push(row); row=[]; if(c==='\r'&&text[i+1]==='\n') i++ } }
+    else cell+=c }
+  out.push([...row,cell]); return out.filter(r=>r.some(v=>v.trim()))
+}
+el('file').onchange = async ()=>{
+  el('notice').textContent=''
+  const f = el('file').files[0]; if (!f) return
+  try {
+    if (f.size>5000000) throw Error('Файл больше 5 МБ')
+    const buf = await f.arrayBuffer(); let text
+    try { text = new TextDecoder('utf-8',{fatal:true}).decode(buf) } catch { text = new TextDecoder('windows-1251').decode(buf) }
+    const data = parseCSV(text), head = data.shift()||[]
+    const col = re => head.findIndex(h=>re.test(h))
+    const map = [col(/компан|организ|клиент|company/i),col(/контакт|фио|имя|name/i),col(/тел|phone|моб/i),col(/mail|почт/i),col(/город|city/i),col(/источ|source/i)]
+    if (map[2]<0&&map[3]<0) throw Error('Не нашли столбец с телефоном или почтой')
+    if (!data.length||data.length>10000) throw Error('Нужно от 1 до 10 000 строк')
+    rows = data.map(r=>map.map(i=>i<0?'':r[i]??''))
+    el('mode').textContent='Ваш файл'; process()
+  } catch(e) { el('notice').textContent='Проверьте файл. '+e.message }
+}
+el('reset').onclick = ()=>{ el('file').value=''; rows=RAW.map(r=>[...r]); el('mode').textContent='Учебный пример'; el('notice').textContent=''; process() }
+for (const button of document.querySelectorAll('[data-tab]')) button.onclick = ()=>{
+  for (const t of document.querySelectorAll('[data-tab]')) t.setAttribute('aria-pressed',t===button)
+  for (const p of document.querySelectorAll('.panel')) p.hidden = p.id!==button.dataset.tab
+}
+el('reset').onclick(); reconcile()
+</script></body></html>
