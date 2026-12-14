@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Генератор коммерческого предложения (демо)</title>
+<style>
+  .fsk, .fsk * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; }
+  .fsk {
+    --acc: #2449dd; --acc-soft: #e9eefc; --text: #16192b; --muted: #5b6075;
+    --line: #dfe2ec; --warn: #b42318; --warn-soft: #fdecea;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    color: var(--text); background: #fff; line-height: 1.45;
+    max-width: 1040px; margin: 0 auto; padding: 16px; min-width: 0;
+  }
+  .fsk h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  .fsk .sub { color: var(--muted); margin: 0 0 16px; font-size: .95rem; }
+  .fsk .card { border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 16px; }
+  .fsk h2 { font-size: 1.05rem; margin: 0 0 10px; }
+  .fsk .grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+  .fsk label { display: block; font-size: .85rem; color: var(--muted); }
+  .fsk input, .fsk select {
+    width: 100%; font: inherit; color: var(--text); background: #fff;
+    border: 1px solid #c9cdda; border-radius: 8px; padding: 8px 10px; margin-top: 4px; min-height: 40px; min-width: 0;
+  }
+  .fsk input:focus, .fsk select:focus { outline: 2px solid var(--acc); outline-offset: 1px; border-color: var(--acc); }
+  .fsk input.bad { border-color: var(--warn); background: var(--warn-soft); }
+  .fsk .btn { font: inherit; border: 1px solid var(--acc); background: var(--acc); color: #fff; border-radius: 8px; padding: 8px 14px; cursor: pointer; min-height: 40px; }
+  .fsk .btn.ghost { background: #fff; color: var(--acc); }
+  .fsk .btn.icon { padding: 4px 10px; min-height: 40px; background: #fff; color: var(--warn); border-color: #e3b4ae; }
+  .fsk .btn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .fsk .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .fsk .lines { display: grid; gap: 8px; margin-bottom: 10px; }
+  .fsk .line { display: grid; gap: 8px; grid-template-columns: 1fr 90px 130px 130px auto; align-items: end; }
+  .fsk .line .sum { min-height: 40px; display: flex; align-items: center; justify-content: flex-end; font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+  .fsk .line-n { font-size: .8rem; color: var(--muted); display: none; }
+  .fsk .err { color: var(--warn); font-size: .9rem; min-height: 1.2em; margin: 6px 0; }
+  .fsk .disc { display: grid; gap: 10px; grid-template-columns: 160px 160px; }
+  /* Документ КП */
+  .fsk .doc { border: 1px solid var(--line); border-radius: 10px; padding: 22px; }
+  .fsk .doc-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; border-bottom: 3px solid var(--acc); padding-bottom: 12px; margin-bottom: 14px; }
+  .fsk .doc-title { font-size: 1.35rem; font-weight: 700; margin: 0; }
+  .fsk .doc-num { color: var(--muted); font-size: .9rem; }
+  .fsk .doc-from { text-align: right; font-size: .9rem; }
+  .fsk .doc-from b { color: var(--acc); font-size: 1.05rem; }
+  .fsk .doc-to { margin-bottom: 14px; font-size: .95rem; word-break: break-word; }
+  .fsk .tbl-wrap { overflow-x: auto; }
+  .fsk table { width: 100%; border-collapse: collapse; font-size: .92rem; font-variant-numeric: tabular-nums; }
+  .fsk th, .fsk td { padding: 7px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .fsk th { background: var(--acc-soft); color: var(--text); font-weight: 600; }
+  .fsk td.n, .fsk th.n { text-align: right; white-space: nowrap; }
+  .fsk td.name { word-break: break-word; }
+  .fsk .totals { margin: 12px 0 0 auto; max-width: 340px; font-variant-numeric: tabular-nums; }
+  .fsk .totals div { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
+  .fsk .totals .grand { border-top: 2px solid var(--text); margin-top: 4px; padding-top: 8px; font-weight: 700; font-size: 1.1rem; }
+  .fsk .totals .grand span:last-child { color: var(--acc); }
+  .fsk .doc-note { color: var(--muted); font-size: .85rem; margin-top: 16px; white-space: pre-wrap; word-break: break-word; }
+  .fsk .empty-row td { color: var(--muted); text-align: center; }
+  @media (max-width: 680px) {
+    .fsk .line { grid-template-columns: 1fr 1fr; padding: 10px; border: 1px solid var(--line); border-radius: 10px; }
+    .fsk .line .f-name { grid-column: 1 / -1; }
+    .fsk .line-n { display: block; grid-column: 1 / -1; }
+    .fsk .line .sum { justify-content: flex-start; }
+    .fsk .line .btn.icon { justify-self: end; }
+  }
+  @media (max-width: 420px) {
+    .fsk { padding: 10px; }
+    .fsk .doc { padding: 12px; }
+    .fsk .disc { grid-template-columns: 1fr; }
+    .fsk .doc-from { text-align: left; }
+    .fsk .row .btn { flex: 1 1 auto; }
+    .fsk table { font-size: .82rem; }
+    .fsk th, .fsk td { padding: 6px 3px; }
+  }
+  @media print {
+    @page { margin: 14mm; }
+    .fsk { padding: 0; max-width: none; }
+    .fsk .no-print { display: none !important; }
+    .fsk .doc { border: 0; padding: 0; }
+    .fsk th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .fsk .doc-head { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .fsk tr { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="fsk" id="fsk">
+  <div class="no-print">
+    <h1>Коммерческое предложение</h1>
+    <p class="sub">Учебный пример. Заполните поля, итоги считаются до копейки. Данные остаются в этом браузере.</p>
+
+    <section class="card">
+      <h2>Стороны и реквизиты</h2>
+      <div class="grid">
+        <div><label for="fsk-from">Исполнитель</label><input id="fsk-from" maxlength="80"></div>
+        <div><label for="fsk-from-contact">Контакт исполнителя</label><input id="fsk-from-contact" maxlength="80"></div>
+        <div><label for="fsk-client">Клиент</label><input id="fsk-client" maxlength="100"></div>
+        <div><label for="fsk-client-contact">Контакт клиента</label><input id="fsk-client-contact" maxlength="100"></div>
+        <div><label for="fsk-num">Номер КП</label><input id="fsk-num" maxlength="30"></div>
+        <div><label for="fsk-date">Дата</label><input id="fsk-date" type="date"></div>
+        <div><label for="fsk-valid">Действует до</label><input id="fsk-valid" type="date"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Позиции</h2>
+      <div class="lines" id="fsk-lines"></div>
+      <p class="err" id="fsk-err" role="alert"></p>
+      <div class="row"><button class="btn ghost" type="button" id="fsk-add">Добавить строку</button></div>
+    </section>
+
+    <section class="card">
+      <h2>Скидка и примечание</h2>
+      <div class="disc">
+        <div><label for="fsk-dtype">Тип скидки</label>
+          <select id="fsk-dtype"><option value="none">Без скидки</option><option value="pct">Процент, %</option><option value="sum">Сумма, ₽</option></select></div>
+        <div><label for="fsk-dval">Значение</label><input id="fsk-dval" inputmode="decimal" autocomplete="off"></div>
+      </div>
+      <div style="margin-top:10px"><label for="fsk-note">Примечание в КП</label><input id="fsk-note" maxlength="300"></div>
+      <p class="err" id="fsk-derr" role="alert"></p>
+      <div class="row">
+        <button class="btn" type="button" id="fsk-print">Печать / сохранить в PDF</button>
+        <button class="btn ghost" type="button" id="fsk-reset">Восстановить пример</button>
+        <button class="btn ghost" type="button" id="fsk-clear">Очистить строки</button>
+      </div>
+    </section>
+    <h2>Предпросмотр</h2>
+  </div>
+
+  <article class="doc" id="fsk-doc" aria-live="polite"></article>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /*CALC-START*/
+  var MAX_QTY_MILLI = 100000000;      // 100 000 шт.
+  var MAX_PRICE_KOP = 1000000000;     // 10 000 000 ₽
+  var MAX_LINES = 50;
+
+  function clean(s) { return String(s == null ? '' : s).replace(/[\s  ]/g, '').replace(',', '.'); }
+  // Строка -> целое число в единицах 1/10^dec, с округлением половины вверх.
+  // Возвращает { ok, value, empty, negative, tooBig }
+  function parseFixed(str, dec, max) {
+    var s = clean(str);
+    if (s === '') return { ok: true, value: 0, empty: true };
+    if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)) return { ok: false, value: 0, reason: 'format' };
+    var neg = s.charAt(0) === '-';
+    s = s.replace(/^[+-]/, '');
+    var parts = s.split('.'), ip = parts[0] || '0', fp = parts[1] || '';
+    var keep = fp.slice(0, dec), rest = fp.slice(dec);
+    while (keep.length < dec) keep += '0';
+    var digits = (ip + keep).replace(/^0+(?=\d)/, '');
+    if (digits.length > 15) return { ok: false, value: 0, reason: 'big' };
+    var v = Number(digits);
+    if (rest.length && rest.charAt(0) >= '5') v += 1;
+    if (neg && v !== 0) return { ok: false, value: 0, reason: 'negative' };
+    if (v > max) return { ok: false, value: 0, reason: 'big' };
+    return { ok: true, value: v };
+  }
+  function parseMoney(s) { return parseFixed(s, 2, MAX_PRICE_KOP); }
+  function parseQty(s) { return parseFixed(s, 3, MAX_QTY_MILLI); }
+  function parsePct(s) { return parseFixed(s, 2, 10000); } // сотые доли процента, 0..100%
+  // Округление половины вверх для неотрицательных целых a*b/d
+  function mulDivRound(a, b, d) { return Number((BigInt(a) * BigInt(b) * 2n + BigInt(d)) / (2n * BigInt(d))); }
+  function lineKop(qtyMilli, priceKop) { return mulDivRound(qtyMilli, priceKop, 1000); }
+  // lines: [{qty, price}] строками; disc: {type:'none'|'pct'|'sum', value:string}
+  function calc(lines, disc) {
+    var res = { rows: [], subtotal: 0, discount: 0, total: 0, errors: [], discountError: '' };
+    lines.forEach(function (l, i) {
+      var q = parseQty(l.qty), p = parseMoney(l.price);
+      var row = { qtyOk: q.ok, priceOk: p.ok, qtyMilli: q.ok ? q.value : 0, priceKop: p.ok ? p.value : 0, sum: 0 };
+      row.sum = lineKop(row.qtyMilli, row.priceKop);
+      if (!q.ok || !p.ok) res.errors.push(i + 1);
+      res.subtotal += row.sum;
+      res.rows.push(row);
+    });
+    var type = disc && disc.type;
+    if (type === 'pct') {
+      var pct = parsePct(disc.value);
+      if (!pct.ok) res.discountError = pct.reason === 'big' ? 'Скидка не может быть больше 100%.' : 'Скидка должна быть числом от 0 до 100.';
+      else res.discount = mulDivRound(res.subtotal, pct.value, 10000);
+      res.pctBp = pct.ok ? pct.value : 0;
+    } else if (type === 'sum') {
+      var m = parseFixed(disc.value, 2, 1e15);
+      if (!m.ok) res.discountError = 'Скидка должна быть неотрицательной суммой.';
+      else if (m.value > res.subtotal) { res.discount = res.subtotal; res.discountError = 'Скидка больше суммы, ограничена суммой позиций.'; }
+      else res.discount = m.value;
+    }
+    res.total = res.subtotal - res.discount;
+    return res;
+  }
+  function fmtKop(k) {
+    var neg = k < 0; k = Math.abs(k);
+    var r = String(Math.floor(k / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    var c = String(k % 100); if (c.length < 2) c = '0' + c;
+    return (neg ? '−' : '') + r + ',' + c + ' ₽';
+  }
+  function fmtQty(m) {
+    var r = String(Math.floor(m / 1000)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    var f = String(m % 1000); while (f.length < 3) f = '0' + f; f = f.replace(/0+$/, '');
+    return f ? r + ',' + f : r;
+  }
+  function fmtPct(bp) { var s = (bp / 100).toFixed(2).replace(/\.?0+$/, ''); return s.replace('.', ','); }
+  /*CALC-END*/
+
+  if (typeof document === 'undefined') {
+    if (typeof module !== 'undefined') module.exports = { parseMoney: parseMoney, parseQty: parseQty, parsePct: parsePct, lineKop: lineKop, calc: calc, fmtKop: fmtKop, fmtQty: fmtQty, fmtPct: fmtPct };
+    return;
+  }
+
+  var KEY = 'fs_demo_quote_v1';
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function localISO(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function fmtDate(iso) { if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) return ''; var p = iso.split('-'); return p[2] + '.' + p[1] + '.' + p[0]; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  function sample() {
+    var t = new Date(), v = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 14);
+    return {
+      from: 'Студия «Пример»', fromContact: '@example_studio', client: 'Кофейня «Зерно»', clientContact: '+7 700 000 00 00',
+      num: 'КП-001', date: localISO(t), valid: localISO(v),
+      lines: [
+        { name: 'Лендинг: дизайн и вёрстка, 5 блоков', unit: 'шт.', qty: '1', price: '3 500' },
+        { name: 'Форма заявки с отправкой в Telegram', unit: 'шт.', qty: '1', price: '990,50' },
+        { name: 'Правки после сдачи', unit: 'час', qty: '1,5', price: '333,33' },
+        { name: 'Подключение домена и SSL', unit: 'шт.', qty: '1', price: '0' }
+      ],
+      dtype: 'pct', dval: '7,5', note: 'Срок выполнения 5 рабочих дней. НДС не облагается. Пример для демонстрации, не является офертой.'
+    };
+  }
+  function load() {
+    try { var raw = localStorage.getItem(KEY); if (raw) { var d = JSON.parse(raw); if (d && Array.isArray(d.lines)) return d; } } catch (e) {}
+    return sample();
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  var state = load();
+  var $ = function (id) { return document.getElementById(id); };
+  var fields = { from: 'fsk-from', fromContact: 'fsk-from-contact', client: 'fsk-client', clientContact: 'fsk-client-contact', num: 'fsk-num', date: 'fsk-date', valid: 'fsk-valid', dtype: 'fsk-dtype', dval: 'fsk-dval', note: 'fsk-note' };
+
+  function fillFields() { Object.keys(fields).forEach(function (k) { $(fields[k]).value = state[k] == null ? '' : state[k]; }); $('fsk-dval').disabled = state.dtype === 'none'; }
+
+  function renderLines() {
+    $('fsk-lines').innerHTML = state.lines.map(function (l, i) {
+      return '<div class="line" data-i="' + i + '">' +
+        '<div class="line-n">Строка ' + (i + 1) + '</div>' +
+        '<div class="f-name"><label>Наименование<input data-f="name" maxlength="200" value="' + esc(l.name) + '"></label></div>' +
+        '<div><label>Кол-во<input data-f="qty" inputmode="decimal" autocomplete="off" value="' + esc(l.qty) + '"></label></div>' +
+        '<div><label>Цена, ₽<input data-f="price" inputmode="decimal" autocomplete="off" value="' + esc(l.price) + '"></label></div>' +
+        '<div class="sum" data-sum></div>' +
+        '<button class="btn icon" type="button" data-del aria-label="Удалить строку ' + (i + 1) + '">Удалить</button>' +
+        '</div>';
+    }).join('');
+    $('fsk-add').disabled = state.lines.length >= MAX_LINES;
+  }
+
+  function update() {
+    var r = calc(state.lines, { type: state.dtype, value: state.dval });
+    var nodes = $('fsk-lines').querySelectorAll('.line');
+    r.rows.forEach(function (row, i) {
+      var n = nodes[i]; if (!n) return;
+      n.querySelector('[data-f="qty"]').classList.toggle('bad', !row.qtyOk);
+      n.querySelector('[data-f="price"]').classList.toggle('bad', !row.priceOk);
+      n.querySelector('[data-sum]').textContent = fmtKop(row.sum);
+    });
+    $('fsk-err').textContent = r.errors.length ? 'Проверьте количество и цену в строках: ' + r.errors.join(', ') + '. Допустимы числа от 0, кол-во до 100 000, цена до 10 000 000 ₽. Такие строки считаются как 0.' : '';
+    $('fsk-derr').textContent = r.discountError;
+    $('fsk-dval').classList.toggle('bad', !!r.discountError && state.dtype !== 'none');
+
+    var rows = state.lines.map(function (l, i) {
+      var row = r.rows[i];
+      return '<tr><td>' + (i + 1) + '</td><td class="name">' + (esc(l.name) || '<span style="color:#5b6075">Без названия</span>') + '</td>' +
+        '<td class="n">' + fmtQty(row.qtyMilli) + '</td><td class="n">' + fmtKop(row.priceKop) + '</td><td class="n">' + fmtKop(row.sum) + '</td></tr>';
+    }).join('') || '<tr class="empty-row"><td colspan="5">Позиции не добавлены</td></tr>';
+
+    var discLabel = state.dtype === 'pct' && r.pctBp ? 'Скидка ' + fmtPct(r.pctBp) + '%' : 'Скидка';
+    var d = state.date ? fmtDate(state.date) : '';
+    $('fsk-doc').innerHTML =
+      '<div class="doc-head"><div><p class="doc-title">Коммерческое предложение</p>' +
+        '<div class="doc-num">' + (state.num ? '№ ' + esc(state.num) : '') + (d ? ' от ' + d : '') + '</div></div>' +
+        '<div class="doc-from"><b>' + esc(state.from || 'Исполнитель') + '</b>' + (state.fromContact ? '<br>' + esc(state.fromContact) : '') + '</div></div>' +
+      '<div class="doc-to"><b>Клиент:</b> ' + (esc(state.client) || 'не указан') + (state.clientContact ? ', ' + esc(state.clientContact) : '') +
+        (state.valid ? '<br><b>Предложение действует до:</b> ' + fmtDate(state.valid) : '') + '</div>' +
+      '<div class="tbl-wrap"><table><thead><tr><th>№</th><th>Наименование</th><th class="n">Кол-во</th><th class="n">Цена</th><th class="n">Сумма</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<div class="totals"><div><span>Сумма позиций</span><span>' + fmtKop(r.subtotal) + '</span></div>' +
+        (r.discount ? '<div><span>' + discLabel + '</span><span>' + fmtKop(-r.discount) + '</span></div>' : '') +
+        '<div class="grand"><span>Итого к оплате</span><span>' + fmtKop(r.total) + '</span></div></div>' +
+      (state.note ? '<div class="doc-note">' + esc(state.note) + '</div>' : '');
+  }
+
+  Object.keys(fields).forEach(function (k) {
+    $(fields[k]).addEventListener('input', function (e) {
+      state[k] = e.target.value;
+      if (k === 'dtype') $('fsk-dval').disabled = state.dtype === 'none';
+      save(); update();
+    });
+  });
+  $('fsk-dtype').addEventListener('change', function (e) { state.dtype = e.target.value; $('fsk-dval').disabled = state.dtype === 'none'; save(); update(); });
+  $('fsk-lines').addEventListener('input', function (e) {
+    var f = e.target.getAttribute('data-f'), line = e.target.closest('[data-i]');
+    if (!f || !line) return;
+    state.lines[+line.getAttribute('data-i')][f] = e.target.value; save(); update();
+  });
+  $('fsk-lines').addEventListener('click', function (e) {
+    if (!e.target.hasAttribute('data-del')) return;
+    state.lines.splice(+e.target.closest('[data-i]').getAttribute('data-i'), 1); save(); renderLines(); update();
+  });
+  $('fsk-add').addEventListener('click', function () {
+    if (state.lines.length >= MAX_LINES) return;
+    state.lines.push({ name: '', unit: 'шт.', qty: '1', price: '' }); save(); renderLines(); update();
+    var inputs = $('fsk-lines').querySelectorAll('[data-f="name"]'); inputs[inputs.length - 1].focus();
+  });
+  $('fsk-clear').addEventListener('click', function () { state.lines = []; save(); renderLines(); update(); });
+  $('fsk-reset').addEventListener('click', function () { state = sample(); save(); fillFields(); renderLines(); update(); });
+  $('fsk-print').addEventListener('click', function () { window.print(); });
+
+  fillFields(); renderLines(); update();
+})();
+</script>
+</body>
+</html>

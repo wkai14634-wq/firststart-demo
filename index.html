@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>FirstStart: демо на учебных данных</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#141c35;background:#f5f6fa;font:16px/1.5 'Segoe UI',Arial,sans-serif}main,header,footer{width:min(1160px,92%);margin:auto}
+header,footer,nav,.row,.pair{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{padding:23px 0}a{color:inherit;text-decoration:none}header a:first-child{font-size:24px;letter-spacing:-1px;font-weight:760}header b{display:inline-block;background:#2449dd;color:white;padding:0 11px;transform:skew(-10deg);margin-right:9px;border-radius:6px}
+nav{gap:30px;font-size:15px}nav a:hover,footer a:hover{color:#2449dd}
+.hero{border-radius:28px;background:#14224d;color:white;padding:clamp(26px,5vw,68px);display:grid;grid-template-columns:1.15fr 1fr;gap:40px;align-items:center}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(36px,4.5vw,63px);line-height:1.06;letter-spacing:-.045em}
+.hero p{color:#d0d9f7;max-width:455px;margin:22px 0 30px;font-size:18px}
+button,.cta,select,input{font:inherit;border-radius:10px;border:1px solid #d8deec;color:inherit;background:white;padding:10px 15px;max-width:100%;cursor:pointer}
+button,.cta{font-weight:600;display:inline-block}button:hover{border-color:#2449dd}.cta{background:#bef5ce;color:#102448;border:none;padding:14px 22px}
+button[aria-pressed=true],#export{color:white;background:#2449dd;border-color:#2449dd}button:disabled{opacity:.5}
+.sample{background:#fff;color:#14224d;padding:25px;border-radius:20px;box-shadow:12px 13px #3657db;transform:rotate(-2deg)}
+.sample small{color:#486077}.sample .row{border-top:1px solid #e6eaf1;padding:13px 0;font-variant-numeric:tabular-nums}
+.sample h3{margin-bottom:20px;font-size:23px}.sample strong{color:#14724d;background:#e0f7eb;padding:4px 10px;border-radius:7px}
+.sample .up{color:#a74019;background:#ffecdf}.sample a{color:#2449dd;font-weight:600}
+h2{font-size:clamp(29px,3.4vw,42px);letter-spacing:-.04em;line-height:1.2;margin:54px 0 20px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:15px}.panel{background:white;border:1px solid #e2e6ef;padding:clamp(14px,3vw,32px);border-radius:20px}
+.panel p,footer,small{color:#586581}.panel p{margin:8px 0 16px}h3{font-size:22px;letter-spacing:-.02em}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:20px 0}
+fieldset{min-width:0;border:1px solid #dce2ed;border-radius:14px;padding:16px}legend{font-weight:bold;padding:0 6px}label{font-size:14px;flex:1;min-width:0}
+input,select{display:block;width:100%;padding:9px;font-size:15px}input{margin-bottom:12px;background:#f6f8fe}
+#filter{width:auto}.scroll{overflow:auto;max-height:430px;margin-top:14px}table{border-collapse:collapse;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+th,td{padding:12px;border-bottom:1px solid #e6eaf2}th{background:#f0f3fa;position:sticky;top:0;font-size:14px}td:first-child,th:first-child{text-align:left}td:last-child{font-weight:600}
+[data-status=Подорожал],[data-status=Ошибка\ цены],#notice{color:#af3d1d}[data-status=Подешевел],[data-status=Новый]{color:#14724d}[data-status=Дубликат]{color:#915d04}
+iframe{display:block;width:100%;height:850px;border:none}.contact{margin:44px 0 24px;padding:30px;background:#e6edff;border-radius:20px}.contact a{color:#2449dd;font-weight:650;overflow-wrap:anywhere}footer{padding:12px 0 36px}
+@media(max-width:760px){.grid,.hero{grid-template-columns:1fr}header nav a:first-child{display:none}.hero{gap:28px}.sample{transform:none;padding:16px;box-shadow:5px 6px #3657db;font-size:14px}nav{gap:10px}.pair{gap:8px}.tabs button{flex:auto;font-size:14px;padding:9px}.contact{padding:20px}.sample .row{gap:4px}iframe{height:1050px}}
+</style></head><body>
+<header><a href="#home"><b>F</b>FirstStart</a><nav><a href="#tools">Демо</a><a href="#contact">Обсудить задачу ↗</a></nav></header>
+<main id="home"><div class="hero"><div><h1>Меньше рутины<br>в отделе продаж</h1>
+<p>Сверяем цены поставщиков, следим за сроками ответов и собираем предложения для клиентов из ваших данных.</p>
+<p style="font-size:14px;margin:-14px 0 26px">Все примеры на странице на учебных данных, без данных реальных клиентов. Ваши файлы обрабатываются только в браузере.</p>
+<a class="cta" href="#tools">Попробовать демо ↓</a></div>
+<aside class="sample"><small>Пример отчёта · 2 файла</small><h3>Изменения цен</h3>
+<div class="row"><b>001</b><span>1 200 → 1 350 ₽</span><strong class="up">+12,5%</strong></div>
+<div class="row"><b>002</b><span>950 → 855 ₽</span><strong>−10%</strong></div>
+<div class="row"><b>006</b><span>840 ₽</span><strong>Новый</strong></div>
+<a href="#tools" onclick="document.querySelector('[data-tab=prices]').click()">Все позиции ↗</a></aside></div>
+<h2 id="tools">Попробуйте на примере</h2><div class="tabs">
+<button data-tab="prices" aria-pressed="true">Сверка прайсов</button><button data-tab="queue" aria-pressed="false">Очередь заявок</button><button data-tab="quote" aria-pressed="false">Генератор КП</button></div>
+<section id="prices" class="panel"><div class="row"><h3>Сравнение по артикулу</h3><small id="mode"></small></div>
+<p>Выберите два файла CSV или XLSX до 10 МБ каждый. Первая строка содержит заголовки. Читаем первый лист, до 30 000 позиций. Данные остаются в браузере.</p>
+<div class="grid"><fieldset><legend>Исходный прайс</legend><input type=file accept=".xlsx,.csv" id=file0 aria-label="Исходный прайс"><div class=pair><label>Артикул<select id=sku0></select></label><label>Цена<select id=cost0></select></label></div></fieldset><fieldset><legend>Новый прайс</legend><input type=file accept=".xlsx,.csv" id=file1 aria-label="Новый прайс"><div class=pair><label>Артикул<select id=sku1></select></label><label>Цена<select id=cost1></select></label></div></fieldset></div>
+<div class="row"><select id="filter" aria-label="Фильтр по статусу"></select><div class="pair"><button id="reset">Вернуть пример</button><button id="copy">Копировать отчёт</button><button id="export">Скачать CSV</button></div></div>
+<div role="alert" id="notice"></div><div class="scroll"><table><thead><tr><th>Артикул</th><th>Было, ₽</th><th>Стало, ₽</th><th>Изменение</th><th>Статус</th></tr></thead><tbody id="body"></tbody></table></div>
+<small id="preview"></small><p>При нулевой исходной цене процент не вычисляется. Дубли показаны через косую черту. Для Excel импортируйте столбец артикулов как текст.</p></section>
+<section hidden class="panel" id="queue"><iframe title="Очередь заявок" src="queue.html"></iframe></section>
+<section hidden class="panel" id="quote"><iframe title="Генератор КП" src="quote.html"></iframe></section>
+<div id="contact" class="contact row"><div><h3>Настроим под ваш процесс</h3><p>Опишите, откуда приходят данные и какой результат вам нужен.</p></div><span>Почта: firststartitgroup@gmail.com · Telegram: <a href="https://t.me/firststartgroup">@firststartgroup</a></span></div>
+</main><footer>FirstStart · Демонстрационные инструменты<a href="#home">Наверх ↑</a></footer>
+<script>function csv(text) {
+  const header = text.split(/\r?\n/)[0]
+  const delimiter = [';', '\t', ','].sort((a,b) => header.split(b).length-header.split(a).length)[0]
+  const rows = []
+  let row = [], cell = '', quoted = false
+  for (let i=0; i<text.length; i++) {
+    const char = text[i]
+    if (char === '"') {
+      if (quoted && text[i+1] === '"') {
+        cell += '"'
+        i++
+      } else quoted = !quoted
+    } else if (!quoted && (char === delimiter || char === '\n' || char === '\r')) {
+      row.push(cell)
+      cell = ''
+      if (char !== delimiter) {
+        rows.push(row)
+        row = []
+        if (char === '\r' && text[i+1] === '\n') i++
+      }
+    } else cell += char
+  }
+  if (quoted) throw Error('В CSV есть незакрытая кавычка')
+  rows.push([...row,cell])
+  return rows
+}
+
+// Read only the XML parts needed for the first worksheet.
+async function workbook(buffer) {
+  const view = new DataView(buffer)
+  const short = pos => view.getUint16(pos,true)
+  const long = pos => view.getUint32(pos,true)
+  const decode = new TextDecoder()
+  const entries = new Map()
+  let end = buffer.byteLength-22
+  while (end>=0 && end>buffer.byteLength-65559 && long(end)!==0x06054b50) end--
+  if (end<0 || long(end)!==0x06054b50) throw Error('Проверьте формат XLSX')
+  let offset = long(end+16)
+  for (let n=0; n<short(end+10); n++) {
+    if (long(offset)!==0x02014b50) throw Error('Повреждён архив XLSX')
+    const length = short(offset+28)
+    const path = decode.decode(buffer.slice(offset+46,offset+46+length))
+    entries.set(path,offset)
+    offset += 46+length+short(offset+30)+short(offset+32)
+  }
+  let remaining = 32*1024*1024
+  async function xml(path) {
+    const pos = entries.get(path)
+    if (pos==null) throw Error('Не найден лист или структура книги')
+    const local = long(pos+42)
+    const start = local+30+short(local+26)+short(local+28)
+    let stream = new Blob([buffer.slice(start,start+long(pos+20))]).stream()
+    if (short(pos+10)===8) stream = stream.pipeThrough(new DecompressionStream('deflate-raw'))
+    else if (short(pos+10)!==0) throw Error('Неизвестное сжатие XLSX')
+    const parts = []
+    const reader = stream.getReader()
+    while (true) {
+      const {done,value} = await reader.read()
+      if (done) break
+      remaining -= value.length
+      if (remaining<0) {
+        await reader.cancel()
+        throw Error('Слишком большая книга. Сохраните лист в CSV')
+      }
+      parts.push(value)
+    }
+    const content = await new Blob(parts).text()
+    if (content.includes('<!DOCTYPE')) throw Error('Недопустимый XML')
+    const doc = new DOMParser().parseFromString(content,'application/xml')
+    if (doc.querySelector('parsererror')) throw Error('Ошибка структуры XLSX')
+    return doc
+  }
+  const book = await xml('xl/workbook.xml')
+  const sheet = book.querySelector('sheet')
+  const rels = await xml('xl/_rels/workbook.xml.rels')
+  const link = [...rels.querySelectorAll('Relationship')].find(r=>r.getAttribute('Id')===sheet?.getAttribute('r:id'))
+  const path = link?.getAttribute('Target') || 'worksheets/sheet1.xml'
+  const strings = entries.has('xl/sharedStrings.xml') ?
+    [...(await xml('xl/sharedStrings.xml')).querySelectorAll('si')].map(s=>s.textContent) : []
+  const styles = entries.has('xl/styles.xml') ? await xml('xl/styles.xml') : null
+  const masks = new Map([...styles?.querySelectorAll('numFmt')||[]].map(f=>[f.getAttribute('numFmtId'),f.getAttribute('formatCode')]))
+  const formats = [...styles?.querySelectorAll('cellXfs > xf')||[]].map(f=>masks.get(f.getAttribute('numFmtId')))
+  const data = await xml(path.startsWith('/') ? path.slice(1) : 'xl/'+path)
+  return [...data.querySelectorAll('sheetData > row')].map(row=>{
+    const values = []
+    for (const c of row.querySelectorAll('c')) {
+      const letters = c.getAttribute('r')?.match(/^[A-Z]+/)?.[0] || ''
+      let index = 0
+      for (const letter of letters) index = index*26+letter.charCodeAt(0)-64
+      if (index>16384) throw Error('Неверный номер столбца')
+      const type = c.getAttribute('t')
+      let value = c.querySelector('v')?.textContent ?? ''
+      const mask = formats[Number(c.getAttribute('s'))]
+      if (type==='s') value = strings[value] ?? ''
+      else if (type==='inlineStr') value = c.querySelector('is')?.textContent ?? ''
+      else if (value && /^0{2,30}$/.test(mask)) value = value.padStart(mask.length,'0')
+      values[index ? index-1 : values.length] = value
+    }
+    return values
+  })
+}
+
+async function readFile(file) {
+  if (file.size>10000000) throw Error('Максимальный размер файла 10 МБ')
+  const buffer = await file.arrayBuffer()
+  if (/\.xlsx$/i.test(file.name)) return workbook(buffer)
+  if (!/\.csv$/i.test(file.name)) throw Error('Выберите XLSX или CSV')
+  let text
+  try { text = new TextDecoder('utf-8',{fatal:true}).decode(buffer) }
+  catch { text = new TextDecoder('windows-1251').decode(buffer) }
+  return csv(text)
+}
+
+const el = id => document.getElementById(id)
+const examples = [
+  'Артикул;Цена\n001;1200\n002;950\n003;300\n004;80\n005;150\n005;155',
+  'Артикул;Цена\n001;1350\n002;855\n003;300\n005;140\n006;840'
+]
+let sources = [], report = [], version = 0
+function prepare(index,rows) {
+  const data = rows.filter(row=>row.some(cell=>String(cell).trim()))
+  if (data.length<2 || data.length>30001) throw Error('Нужны заголовки и от 1 до 30 000 строк')
+  const labels = Array.from(data.shift(),(name,i)=>String(name || 'Колонка '+(i+1)))
+  if (labels.length<2) throw Error('Не удалось разделить таблицу на колонки')
+  sources[index] = data
+  for (const field of ['sku','cost']) {
+    const select = el(field+index)
+    select.replaceChildren(...labels.map((name,i)=>new Option(name,i)))
+    const pattern = field==='sku' ? /артикул|sku|код товара/i : /цена|price|стоимость/i
+    const match = labels.findIndex(name=>pattern.test(name))
+    select.selectedIndex = match<0 ? Number(field==='cost') : match
+    select.onchange = compare
+  }
+}
+function group(rows,index) {
+  const key = el('sku'+index).selectedIndex
+  const price = el('cost'+index).selectedIndex
+  if (key===price) throw Error('Выберите разные столбцы для цены и артикула')
+  const map = new Map()
+  rows.forEach((row,i)=>{
+    const id = String(row[key]??'').trim()
+    if (!id) throw Error('Прайс '+(index+1)+', позиция '+(i+1)+' без артикула')
+    const raw = String(row[price]??'').trim().replace(/\s*(₽|руб\.?)$/i,'').replace(',','.')
+    const valid = /^(?:\d{1,12}|\d{1,3}(?:[ \u00a0\u202f]\d{3}){1,3})(?:\.\d{1,2})?$/.test(raw)
+    const value = valid ? Math.round(Number(raw.replace(/\s/g,''))*100) : null
+    if (!map.has(id)) map.set(id,[])
+    map.get(id).push(value)
+  })
+  return map
+}
+const money = cents => cents==null ? '—' : (cents/100).toLocaleString('ru-RU',{maximumFractionDigits:2})
+function compare() {
+  report = []
+  el('notice').textContent = ''
+  try {
+    if (!sources[0] || !sources[1]) throw Error('Загрузите оба прайса')
+    const [before,after] = sources.map(group)
+    for (const id of new Set([...before.keys(),...after.keys()])) {
+      const a = before.get(id)||[], b = after.get(id)||[]
+      let status, percent = '—'
+      if (a.length>1 || b.length>1) status = 'Дубликат'
+      else if (a.includes(null)||b.includes(null)) status = 'Ошибка цены'
+      else if (!a.length) status = 'Новый'
+      else if (!b.length) status = 'Отсутствует'
+      else {
+        status = b[0]===a[0] ? 'Без изменений' : b[0]>a[0] ? 'Подорожал' : 'Подешевел'
+        if (a[0]) percent = ((b[0]-a[0])*100/a[0]).toLocaleString('ru-RU',{signDisplay:'exceptZero',maximumFractionDigits:2})+'%'
+      }
+      const prices = values=>values.map(money).join(' / ')||'—'
+      report.push([id,prices(a),prices(b),percent,status])
+    }
+  } catch(error) { el('notice').textContent = error.message }
+  const counts = new Map()
+  for (const row of report) counts.set(row[4],(counts.get(row[4])||0)+1)
+  el('filter').replaceChildren(new Option('Все позиции · '+report.length,''),...[...counts].map(([k,v])=>new Option(k+' · '+v,k)))
+  el('export').disabled = el('copy').disabled = !report.length
+  showReport()
+}
+function showReport() {
+  const filtered = report.filter(r=>!el('filter').value || r[4]===el('filter').value)
+  el('body').replaceChildren()
+  for (const values of filtered.slice(0,200)) {
+    const row = el('body').insertRow()
+    for (const value of values) row.insertCell().textContent = value
+    row.lastChild.dataset.status = values[4]
+  }
+  el('preview').textContent = filtered.length>200 ? 'Первые 200 строк. В отчёте все позиции.' : ''
+}
+el('filter').onchange = showReport
+function reportCSV() {
+  const rows = [['Артикул','Было','Стало','Изменение','Статус'], ...report]
+  const text = rows.map(row=>row.map((v,i)=>{
+    const safe = i===0 && /^[=+\-@]/.test(v) ? "'"+v : v
+    return '"'+safe.replaceAll('"','""')+'"'
+  }).join(';')).join('\r\n')
+  return text
+}
+el('export').onclick = ()=>{
+  const blob = new Blob(['\ufeff'+reportCSV()],{type:'text/csv;charset=utf-8'})
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(blob)
+  link.download = 'sverka-prajsov.csv'
+  document.body.append(link)
+  link.click()
+  link.remove()
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+el('copy').onclick = async ()=>{
+  const text = reportCSV()
+  try { await navigator.clipboard.writeText(text); el('notice').textContent = 'Отчёт скопирован, вставьте его в Excel или Google Таблицы.' }
+  catch { el('notice').textContent = 'Не удалось скопировать отчёт в этом браузере.' }
+}
+function demo() {
+  version++
+  sources = []
+  examples.forEach((sample,i)=>{
+    el('file'+i).value = ''
+    prepare(i,csv(sample))
+  })
+  el('mode').textContent = 'Учебный пример'
+  compare()
+}
+async function loadFiles() {
+  const current = ++version
+  sources = []
+  compare()
+  el('mode').textContent = 'Ваши файлы'
+  try {
+    for (const i of [0,1]) {
+      const file = el('file'+i).files[0]
+      if (!file) continue
+      const rows = await readFile(file)
+      if (current!==version) return
+      prepare(i,rows)
+    }
+    compare()
+  } catch(error) {
+    if (current===version) el('notice').textContent = 'Проверьте файл. '+error.message
+  }
+}
+el('file0').onchange = el('file1').onchange = loadFiles
+el('reset').onclick = demo
+demo()
+for (const button of document.querySelectorAll('[data-tab]')) {
+  button.onclick = ()=>{
+    for (const tab of document.querySelectorAll('[data-tab]')) tab.setAttribute('aria-pressed',tab===button)
+    for (const panel of document.querySelectorAll('.panel')) panel.hidden = panel.id!==button.dataset.tab
+  }
+}
+</script></body></html>

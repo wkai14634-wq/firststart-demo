@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Очередь заявок (демо)</title>
+<style>
+  .fsq, .fsq * { box-sizing: border-box; }
+  .fsq {
+    --acc: #2449dd; --acc-soft: #e9eefc; --text: #16192b; --muted: #5b6075;
+    --line: #dfe2ec; --bg: #ffffff; --warn: #b42318; --warn-soft: #fdecea;
+    --ok: #157347; --ok-soft: #e6f4ec; --wait: #8a5a00; --wait-soft: #fdf3e1;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    color: var(--text); background: var(--bg); line-height: 1.45;
+    max-width: 1040px; margin: 0 auto; padding: 16px; min-width: 0;
+  }
+  html, body { margin: 0; background: #fff; }
+  .fsq h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  .fsq .sub { color: var(--muted); margin: 0 0 16px; font-size: .95rem; }
+  .fsq .card { border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 16px; }
+  .fsq h2 { font-size: 1.05rem; margin: 0 0 10px; }
+  .fsq .grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+  .fsq label { display: block; font-size: .85rem; color: var(--muted); }
+  .fsq input, .fsq select, .fsq textarea {
+    width: 100%; font: inherit; color: var(--text); background: #fff;
+    border: 1px solid #c9cdda; border-radius: 8px; padding: 8px 10px; margin-top: 4px; min-height: 40px;
+  }
+  .fsq input:focus, .fsq select:focus, .fsq textarea:focus { outline: 2px solid var(--acc); outline-offset: 1px; border-color: var(--acc); }
+  .fsq .full { grid-column: 1 / -1; }
+  .fsq .btn {
+    font: inherit; border: 1px solid var(--acc); background: var(--acc); color: #fff;
+    border-radius: 8px; padding: 8px 14px; cursor: pointer; min-height: 40px;
+  }
+  .fsq .btn.ghost { background: #fff; color: var(--acc); }
+  .fsq .btn.small { padding: 4px 10px; min-height: 32px; font-size: .85rem; }
+  .fsq .btn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .fsq .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .fsq .err { color: var(--warn); font-size: .9rem; min-height: 1.2em; margin: 6px 0 0; }
+  .fsq .stats { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); margin-bottom: 16px; }
+  .fsq .stat { border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+  .fsq .stat b { display: block; font-size: 1.4rem; }
+  .fsq .stat span { color: var(--muted); font-size: .85rem; }
+  .fsq .stat.warn b { color: var(--warn); }
+  .fsq .filters { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; margin-bottom: 12px; }
+  .fsq .list { display: grid; gap: 10px; }
+  .fsq .item { border: 1px solid var(--line); border-left: 4px solid var(--acc); border-radius: 10px; padding: 12px; }
+  .fsq .item.over { border-left-color: var(--warn); background: #fffafa; }
+  .fsq .item.done { border-left-color: var(--ok); }
+  .fsq .item.cancel { border-left-color: #9aa0b4; opacity: .8; }
+  .fsq .item-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; }
+  .fsq .item-title { font-weight: 600; word-break: break-word; }
+  .fsq .meta { color: var(--muted); font-size: .88rem; margin: 4px 0 8px; word-break: break-word; }
+  .fsq .note { font-size: .92rem; margin: 0 0 8px; white-space: pre-wrap; word-break: break-word; }
+  .fsq .tag { display: inline-block; font-size: .8rem; border-radius: 999px; padding: 2px 9px; background: var(--acc-soft); color: var(--acc); white-space: nowrap; }
+  .fsq .tag.over { background: var(--warn-soft); color: var(--warn); font-weight: 600; }
+  .fsq .tag.today { background: var(--wait-soft); color: var(--wait); }
+  .fsq .tag.ok { background: var(--ok-soft); color: var(--ok); }
+  .fsq .controls { display: grid; gap: 8px; grid-template-columns: 1fr 1fr auto; align-items: end; }
+  .fsq .controls label { font-size: .8rem; }
+  .fsq .empty { color: var(--muted); text-align: center; padding: 24px 8px; border: 1px dashed var(--line); border-radius: 10px; }
+  .fsq .foot { color: var(--muted); font-size: .8rem; margin-top: 16px; }
+  @media (max-width: 520px) {
+    .fsq { padding: 10px; }
+    .fsq .filters { grid-template-columns: 1fr; }
+    .fsq .controls { grid-template-columns: 1fr; }
+    .fsq .row .btn { flex: 1 1 auto; }
+  }
+</style>
+</head>
+<body>
+<div class="fsq" id="fsq">
+  <h1>Очередь заявок</h1>
+  <p class="sub">Учебный пример. Данные хранятся только в этом браузере и никуда не отправляются.</p>
+
+  <div class="stats" id="fsq-stats" aria-live="polite"></div>
+
+  <form class="card" id="fsq-form" novalidate>
+    <h2>Новая заявка</h2>
+    <div class="grid">
+      <div><label for="fsq-client">Клиент *</label><input id="fsq-client" maxlength="80" autocomplete="off" placeholder="Например, ИП Петров"></div>
+      <div><label for="fsq-contact">Контакт</label><input id="fsq-contact" maxlength="80" autocomplete="off" placeholder="Телефон или мессенджер"></div>
+      <div><label for="fsq-task">Задача *</label><input id="fsq-task" maxlength="120" autocomplete="off" placeholder="Что нужно сделать"></div>
+      <div><label for="fsq-due">Срок *</label><input id="fsq-due" type="date"></div>
+      <div><label for="fsq-status">Статус</label><select id="fsq-status"></select></div>
+      <div class="full"><label for="fsq-note">Комментарий</label><textarea id="fsq-note" rows="2" maxlength="500"></textarea></div>
+    </div>
+    <p class="err" id="fsq-err" role="alert"></p>
+    <div class="row">
+      <button class="btn" type="submit">Добавить заявку</button>
+      <button class="btn ghost" type="button" id="fsq-reset">Восстановить примеры</button>
+    </div>
+  </form>
+
+  <div class="filters">
+    <div><label for="fsq-filter">Показать</label><select id="fsq-filter"></select></div>
+    <div><label for="fsq-search">Поиск</label><input id="fsq-search" type="search" placeholder="Клиент, задача, контакт"></div>
+  </div>
+
+  <div class="list" id="fsq-list"></div>
+  <p class="foot">Просроченной считается заявка, у которой срок раньше сегодняшней даты и статус не «Готово» и не «Отменена».</p>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /*LOGIC-START*/
+  var STATUSES = ['Новая', 'В работе', 'Ждёт клиента', 'Готово', 'Отменена'];
+  var CLOSED = { 'Готово': true, 'Отменена': true };
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  // Локальная дата в формате ГГГГ-ММ-ДД (не через toISOString, чтобы не сдвигаться по UTC)
+  function localISO(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function addDays(base, n) { var d = new Date(base.getFullYear(), base.getMonth(), base.getDate()); d.setDate(d.getDate() + n); return d; }
+  function isValidISO(s) {
+    if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+    var p = s.split('-').map(Number);
+    var d = new Date(p[0], p[1] - 1, p[2]);
+    return d.getFullYear() === p[0] && d.getMonth() === p[1] - 1 && d.getDate() === p[2];
+  }
+  function daysBetween(fromISO, toISO) {
+    var a = fromISO.split('-').map(Number), b = toISO.split('-').map(Number);
+    return Math.round((Date.UTC(b[0], b[1] - 1, b[2]) - Date.UTC(a[0], a[1] - 1, a[2])) / 86400000);
+  }
+  // Состояние срока: overdue / today / soon / ok / closed / nodate
+  function dueState(item, todayISO) {
+    if (CLOSED[item.status]) return 'closed';
+    if (!isValidISO(item.due)) return 'nodate';
+    var diff = daysBetween(todayISO, item.due);
+    if (diff < 0) return 'overdue';
+    if (diff === 0) return 'today';
+    if (diff <= 2) return 'soon';
+    return 'ok';
+  }
+  function isOverdue(item, todayISO) { return dueState(item, todayISO) === 'overdue'; }
+  function matches(item, filter, query, todayISO) {
+    if (filter === 'active' && CLOSED[item.status]) return false;
+    if (filter === 'overdue' && !isOverdue(item, todayISO)) return false;
+    if (STATUSES.indexOf(filter) !== -1 && item.status !== filter) return false;
+    var q = (query || '').trim().toLowerCase();
+    if (q) {
+      var hay = (item.client + ' ' + item.task + ' ' + item.contact + ' ' + item.note).toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  }
+  // Сортировка: сначала просроченные, затем по сроку, закрытые в конце
+  function sortItems(items, todayISO) {
+    var rank = { overdue: 0, today: 1, soon: 2, ok: 3, nodate: 4, closed: 5 };
+    return items.slice().sort(function (a, b) {
+      var ra = rank[dueState(a, todayISO)], rb = rank[dueState(b, todayISO)];
+      if (ra !== rb) return ra - rb;
+      if (a.due !== b.due) return a.due < b.due ? -1 : 1;
+      return a.created - b.created;
+    });
+  }
+  function validate(data, todayISO) {
+    if (!data.client.trim()) return 'Укажите клиента.';
+    if (!data.task.trim()) return 'Опишите задачу.';
+    if (!data.due) return 'Укажите срок.';
+    if (!isValidISO(data.due)) return 'Срок указан в неверном формате.';
+    if (STATUSES.indexOf(data.status) === -1) return 'Неизвестный статус.';
+    return '';
+  }
+  function samples(today) {
+    var t = today || new Date(), n = Date.now();
+    return [
+      { id: 's1', created: n - 6, client: 'Кофейня «Зерно»', contact: '@zerno_coffee', task: 'Лендинг с меню и картой', due: localISO(addDays(t, -2)), status: 'В работе', note: 'Ждём финальные фото меню.' },
+      { id: 's2', created: n - 5, client: 'ИП Ахметова', contact: '+7 700 000 00 00', task: 'Форма записи на маникюр', due: localISO(t), status: 'Новая', note: '' },
+      { id: 's3', created: n - 4, client: 'Студия йоги «Баланс»', contact: 'balance@example.com', task: 'Telegram-бот с расписанием', due: localISO(addDays(t, 1)), status: 'Ждёт клиента', note: 'Нужен токен бота от клиента.' },
+      { id: 's4', created: n - 3, client: 'Автосервис «Мотор»', contact: '+375 29 000 00 00', task: 'Таблица заказов в Google Sheets', due: localISO(addDays(t, 5)), status: 'Новая', note: '' },
+      { id: 's5', created: n - 2, client: 'Пекарня «Утро»', contact: '@utro_bakery', task: 'Правки на сайте', due: localISO(addDays(t, -4)), status: 'Готово', note: 'Сдано, клиент доволен.' },
+      { id: 's6', created: n - 1, client: 'Языковая школа «Слово»', contact: '+998 90 000 00 00', task: 'Калькулятор стоимости курсов', due: localISO(addDays(t, -1)), status: 'Новая', note: '' }
+    ];
+  }
+  /*LOGIC-END*/
+
+  if (typeof document === 'undefined') {
+    if (typeof module !== 'undefined') module.exports = { STATUSES: STATUSES, localISO: localISO, addDays: addDays, isValidISO: isValidISO, dueState: dueState, isOverdue: isOverdue, matches: matches, sortItems: sortItems, validate: validate, samples: samples };
+    return;
+  }
+
+  var KEY = 'fs_demo_queue_v1';
+  var mem = null;
+  function load() {
+    try {
+      var raw = window.localStorage.getItem(KEY);
+      if (raw) { var arr = JSON.parse(raw); if (Array.isArray(arr)) return arr.filter(function (x) { return x && typeof x.client === 'string'; }); }
+    } catch (e) { if (mem) return mem; }
+    return samples();
+  }
+  function save(items) { mem = items; try { window.localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) { /* хранилище недоступно, работаем в памяти */ } }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var items = load();
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function fmtDate(iso) { if (!isValidISO(iso)) return 'без срока'; var p = iso.split('-'); return p[2] + '.' + p[1] + '.' + p[0]; }
+  function opt(v, label, sel) { return '<option value="' + esc(v) + '"' + (v === sel ? ' selected' : '') + '>' + esc(label) + '</option>'; }
+
+  $('fsq-status').innerHTML = STATUSES.map(function (s) { return opt(s, s, 'Новая'); }).join('');
+  $('fsq-filter').innerHTML = opt('all', 'Все заявки', 'all') + opt('active', 'Активные', '') + opt('overdue', 'Просроченные', '') +
+    STATUSES.map(function (s) { return opt(s, 'Статус: ' + s, ''); }).join('');
+  $('fsq-due').value = localISO(addDays(new Date(), 3));
+
+  function render() {
+    var today = localISO(new Date());
+    var filter = $('fsq-filter').value, q = $('fsq-search').value;
+    var active = 0, over = 0, done = 0;
+    items.forEach(function (it) {
+      if (!CLOSED[it.status]) active++;
+      if (isOverdue(it, today)) over++;
+      if (it.status === 'Готово') done++;
+    });
+    $('fsq-stats').innerHTML =
+      '<div class="stat"><b>' + items.length + '</b><span>всего</span></div>' +
+      '<div class="stat"><b>' + active + '</b><span>активных</span></div>' +
+      '<div class="stat warn"><b>' + over + '</b><span>просрочено</span></div>' +
+      '<div class="stat"><b>' + done + '</b><span>готово</span></div>';
+
+    var list = sortItems(items.filter(function (it) { return matches(it, filter, q, today); }), today);
+    if (!list.length) { $('fsq-list').innerHTML = '<div class="empty">Нет заявок по выбранному фильтру.</div>'; return; }
+    $('fsq-list').innerHTML = list.map(function (it) {
+      var st = dueState(it, today), d = isValidISO(it.due) ? daysBetween(today, it.due) : 0, tag;
+      if (st === 'overdue') tag = '<span class="tag over">Просрочено на ' + (-d) + ' дн.</span>';
+      else if (st === 'today') tag = '<span class="tag today">Срок сегодня</span>';
+      else if (st === 'soon') tag = '<span class="tag today">Осталось ' + d + ' дн.</span>';
+      else if (st === 'closed') tag = '<span class="tag ok">' + esc(it.status) + '</span>';
+      else if (st === 'nodate') tag = '<span class="tag">Без срока</span>';
+      else tag = '<span class="tag">Осталось ' + d + ' дн.</span>';
+      var cls = 'item' + (st === 'overdue' ? ' over' : '') + (it.status === 'Готово' ? ' done' : '') + (it.status === 'Отменена' ? ' cancel' : '');
+      return '<article class="' + cls + '" data-id="' + esc(it.id) + '">' +
+        '<div class="item-head"><div class="item-title">' + esc(it.task) + '</div>' + tag + '</div>' +
+        '<div class="meta">' + esc(it.client) + (it.contact ? ' · ' + esc(it.contact) : '') + ' · срок ' + fmtDate(it.due) + '</div>' +
+        (it.note ? '<p class="note">' + esc(it.note) + '</p>' : '') +
+        '<div class="controls">' +
+          '<div><label>Статус<select data-act="status">' + STATUSES.map(function (s) { return opt(s, s, it.status); }).join('') + '</select></label></div>' +
+          '<div><label>Срок<input type="date" data-act="due" value="' + esc(isValidISO(it.due) ? it.due : '') + '"></label></div>' +
+          '<button class="btn ghost small" type="button" data-act="del">Удалить</button>' +
+        '</div></article>';
+    }).join('');
+  }
+
+  function findItem(el) { var card = el.closest('[data-id]'); if (!card) return null; var id = card.getAttribute('data-id'); for (var i = 0; i < items.length; i++) if (items[i].id === id) return i; return null; }
+
+  $('fsq-list').addEventListener('change', function (e) {
+    var act = e.target.getAttribute('data-act'), i = findItem(e.target);
+    if (i === null) return;
+    if (act === 'status' && STATUSES.indexOf(e.target.value) !== -1) items[i].status = e.target.value;
+    if (act === 'due') { if (isValidISO(e.target.value)) items[i].due = e.target.value; else { e.target.value = items[i].due; return; } }
+    save(items); render();
+  });
+  $('fsq-list').addEventListener('click', function (e) {
+    if (e.target.getAttribute('data-act') !== 'del') return;
+    var i = findItem(e.target); if (i === null) return;
+    items.splice(i, 1); save(items); render();
+  });
+  $('fsq-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var data = { client: $('fsq-client').value, contact: $('fsq-contact').value.trim(), task: $('fsq-task').value, due: $('fsq-due').value, status: $('fsq-status').value, note: $('fsq-note').value.trim() };
+    var msg = validate(data, localISO(new Date()));
+    $('fsq-err').textContent = msg;
+    if (msg) return;
+    data.client = data.client.trim(); data.task = data.task.trim();
+    data.id = 'u' + Date.now() + Math.floor(Math.random() * 1000); data.created = Date.now();
+    items.push(data); save(items);
+    ['fsq-client', 'fsq-contact', 'fsq-task', 'fsq-note'].forEach(function (id) { $(id).value = ''; });
+    $('fsq-filter').value = 'all'; $('fsq-search').value = '';
+    render();
+  });
+  $('fsq-reset').addEventListener('click', function () { items = samples(); save(items); $('fsq-err').textContent = ''; $('fsq-filter').value = 'all'; $('fsq-search').value = ''; render(); });
+  $('fsq-filter').addEventListener('change', render);
+  $('fsq-search').addEventListener('input', render);
+
+  render();
+})();
+</script>
+</body>
+</html>
